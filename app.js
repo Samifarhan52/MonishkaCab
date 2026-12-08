@@ -4,7 +4,6 @@
   // =========================================================
   const entryIntro = document.getElementById("entry-intro");
   const introSkipBtn = document.getElementById("intro-skip-btn");
-  const replayIntroBtn = document.getElementById("replay-intro-btn");
   let introTimer = null;
 
   function finishIntro() {
@@ -22,7 +21,6 @@
   }
 
   if (introSkipBtn) introSkipBtn.addEventListener("click", finishIntro);
-  if (replayIntroBtn) replayIntroBtn.addEventListener("click", playIntro);
 
   const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (prefersReduced) finishIntro();
@@ -65,7 +63,8 @@
     airport: [
       { label: "Kempegowda Airport (KIA) — ~35 km", value: "35", name: "Kempegowda Airport (KIA)" },
       { label: "KIA Terminal 2 (T2) — ~36 km", value: "36", name: "KIA Terminal 2" },
-      { label: "Bengaluru City Pickup from KIA — ~35 km", value: "35", name: "Jalahalli / Bengaluru" }
+      { label: "Bengaluru City Pickup from KIA — ~35 km", value: "35", name: "Jalahalli / Bengaluru" },
+      { label: "Custom Drop Address...", value: "custom", name: "Custom Bengaluru Drop" }
     ],
     local: [
       { label: "8 Hours / 80 km City Package", value: "8", name: "Local 8h / 80km" },
@@ -76,7 +75,8 @@
       { label: "Coorg / Madikeri (~530 km)", value: "530", name: "Coorg (Round Trip)" },
       { label: "Ooty / Coonoor (~580 km)", value: "580", name: "Ooty (Round Trip)" },
       { label: "Tirupati Darshan (~520 km)", value: "520", name: "Tirupati (Round Trip)" },
-      { label: "Chikmagalur (~500 km)", value: "500", name: "Chikmagalur (Round Trip)" }
+      { label: "Chikmagalur (~500 km)", value: "500", name: "Chikmagalur (Round Trip)" },
+      { label: "Custom Outstation City...", value: "custom", name: "Custom Outstation" }
     ]
   };
 
@@ -117,7 +117,6 @@
     try {
       localStorage.setItem("monishka_demo_leads", JSON.stringify(leads.slice(0, 15)));
     } catch (_) {}
-    document.getElementById("lead-count").textContent = String(leads.length);
   }
 
   // =========================================================
@@ -235,11 +234,22 @@
   const fareNotes = document.getElementById("fare-notes");
   const bookingForm = document.getElementById("booking-form");
   const formFeedback = document.getElementById("form-feedback");
+  const calcStep1 = document.getElementById("calc-step-1");
+  const calcStep2 = document.getElementById("calc-step-2");
+  const calcNextBtn = document.getElementById("calc-next-btn");
+  const calcBackBtn = document.getElementById("calc-back-btn");
+  const step2RouteText = document.getElementById("step2-route-text");
+  const step2FareText = document.getElementById("step2-fare-text");
 
   const dt = new Date(Date.now() + 2 * 3600 * 1000);
   dt.setMinutes(0, 0, 0);
   datetimeInput.value = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  document.getElementById("lead-count").textContent = String(leads.length);
+
+  function syncCustomDropVisibility() {
+    const isCustom = activeTrip !== "local" && dropPreset.value === "custom";
+    dropInput.hidden = !isCustom;
+    if (isCustom) dropInput.focus();
+  }
 
   function populateDropPresets(trip) {
     dropPreset.innerHTML = "";
@@ -251,14 +261,16 @@
       dropPreset.appendChild(el);
     });
     dropLabel.textContent = trip === "local" ? "Package Duration" : "Drop / Destination";
-    dropInput.hidden = trip === "local";
+    dropInput.hidden = true;
+    dropInput.value = "";
     updateFare();
   }
 
   function computeEstimate() {
     const v = VEHICLES[vehicleSelect.value];
     const presetOpt = dropPreset.options[dropPreset.selectedIndex];
-    const presetVal = Number(dropPreset.value || 0);
+    const rawVal = dropPreset.value;
+    const presetVal = rawVal === "custom" ? 300 : Number(rawVal || 0);
     const destName = (dropInput.value || "").trim() || (presetOpt ? presetOpt.dataset.name : "");
 
     if (activeTrip === "airport") {
@@ -266,7 +278,7 @@
         amount: v.airport,
         label: "Estimated Airport Transfer (KIA)",
         tag: `${v.name.split(" (")[0]} • Base Fare`,
-        notes: "Covers up to 35 km pickup/drop • Tolls & airport parking at actuals • Zero surge",
+        notes: "Covers up to 35 km • Tolls & airport parking at actuals • Zero surge",
         destName
       };
     }
@@ -276,7 +288,7 @@
         amount: is4h ? v.local4 : v.local8,
         label: is4h ? "Local 4 Hrs / 40 Km Package" : "Local 8 Hrs / 80 Km Package",
         tag: `${v.name.split(" (")[0]} • City AC`,
-        notes: "Includes fuel & driver • Extra km/hr billed transparently at standard city tariff",
+        notes: "Includes fuel & driver • Extra km/hr billed at standard city tariff",
         destName
       };
     }
@@ -286,7 +298,7 @@
       amount: total,
       label: `Outstation Est. (${estKm} km + 1d Bata)`,
       tag: `₹${v.perKm}/km + ₹${v.bata} Bata`,
-      notes: `Min 300 km/day (${v.name.split(" (")[0]}) • Tolls, parking & state permit at actuals`,
+      notes: `Min 300 km/day (${v.name.split(" (")[0]}) • Tolls & permit at actuals`,
       destName
     };
   }
@@ -297,6 +309,7 @@
     fareAmount.textContent = `₹${est.amount.toLocaleString("en-IN")}`;
     fareTag.textContent = est.tag;
     fareNotes.textContent = est.notes;
+    if (calcNextBtn) calcNextBtn.textContent = `Book This Ride (₹${est.amount.toLocaleString("en-IN")}) →`;
   }
 
   function setTrip(trip, syncHero = true) {
@@ -306,13 +319,32 @@
       btn.classList.toggle("active", match);
       btn.setAttribute("aria-selected", String(match));
     });
+    calcStep1.hidden = false;
+    calcStep2.hidden = true;
     populateDropPresets(trip);
     if (syncHero) setHeroSlide(trip, false);
   }
 
   tripTabs.forEach((btn) => btn.addEventListener("click", () => setTrip(btn.dataset.trip, true)));
-  dropPreset.addEventListener("change", updateFare);
+  dropPreset.addEventListener("change", () => {
+    syncCustomDropVisibility();
+    updateFare();
+  });
   vehicleSelect.addEventListener("change", updateFare);
+
+  calcNextBtn.addEventListener("click", () => {
+    const est = computeEstimate();
+    const vehicleShort = VEHICLES[vehicleSelect.value].name.split(" (")[0];
+    step2RouteText.textContent = `${activeTrip.toUpperCase()} • ${vehicleShort} (${est.destName})`;
+    step2FareText.textContent = `Est. ₹${est.amount.toLocaleString("en-IN")}`;
+    calcStep1.hidden = true;
+    calcStep2.hidden = false;
+  });
+
+  calcBackBtn.addEventListener("click", () => {
+    calcStep2.hidden = true;
+    calcStep1.hidden = false;
+  });
 
   document.querySelectorAll(".select-trip-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -573,39 +605,17 @@
   document.getElementById("modal-close").addEventListener("click", () => { modal.hidden = true; });
   modal.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
 
-  document.getElementById("open-lead-log-btn").addEventListener("click", () => {
-    modalTitle.textContent = "Owner Dispatch CRM (Saved Leads Demo)";
-    modalBody.innerHTML = "";
-    const intro = document.createElement("p");
-    intro.style.fontSize = "13px";
-    intro.style.marginBottom = "10px";
-    intro.textContent = "Every form & AI chatbot inquiry is saved here AND synced to your WhatsApp/Google Sheet—zero lost leads.";
-    modalBody.appendChild(intro);
-
-    leads.forEach((l) => {
-      const card = document.createElement("div");
-      card.className = "lead-row";
-      const strong = document.createElement("strong");
-      strong.textContent = `${l.name} (${l.phone}) — ${l.estimate}`;
-      const meta = document.createElement("div");
-      meta.textContent = `${l.trip} • ${l.vehicle} • ${l.source} (${l.time})`;
-      card.append(strong, meta);
-      modalBody.appendChild(card);
-    });
-    modal.hidden = false;
-  });
-
   function openQrReviewModal() {
     modalTitle.textContent = "1-Tap Google Review & In-Cab QR Funnel";
     modalBody.innerHTML = `
       <div class="qr-preview">
         <strong style="font-size:15px;">Loved Your Ride With Monishka Cab?</strong>
-        <p style="font-size:12.5px; color:#57534e; margin-top:4px;">Scan with phone camera &rarr; Opens Google Maps 5&#9733; Review directly (zero OTP login gates).</p>
+        <p style="font-size:12.5px; color:#51617a; margin-top:4px;">Scan with phone camera &rarr; Opens Google Maps 5&#9733; Review directly (zero OTP login gates).</p>
         <svg viewBox="0 0 100 100" width="120" height="120" aria-label="Sample In-Cab Review QR Code">
-          <rect width="100" height="100" fill="#ffffff" stroke="#1b1917" stroke-width="2"/>
-          <rect x="8" y="8" width="24" height="24" fill="#1b1917"/><rect x="13" y="13" width="14" height="14" fill="#ffffff"/><rect x="17" y="17" width="6" height="6" fill="#1b1917"/>
-          <rect x="68" y="8" width="24" height="24" fill="#1b1917"/><rect x="73" y="13" width="14" height="14" fill="#ffffff"/><rect x="77" y="17" width="6" height="6" fill="#1b1917"/>
-          <rect x="8" y="68" width="24" height="24" fill="#1b1917"/><rect x="13" y="73" width="14" height="14" fill="#ffffff"/><rect x="17" y="77" width="6" height="6" fill="#1b1917"/>
+          <rect width="100" height="100" fill="#ffffff" stroke="#0c1e42" stroke-width="2"/>
+          <rect x="8" y="8" width="24" height="24" fill="#0c1e42"/><rect x="13" y="13" width="14" height="14" fill="#ffffff"/><rect x="17" y="17" width="6" height="6" fill="#0c1e42"/>
+          <rect x="68" y="8" width="24" height="24" fill="#0c1e42"/><rect x="73" y="13" width="14" height="14" fill="#ffffff"/><rect x="77" y="17" width="6" height="6" fill="#0c1e42"/>
+          <rect x="8" y="68" width="24" height="24" fill="#0c1e42"/><rect x="13" y="73" width="14" height="14" fill="#ffffff"/><rect x="17" y="77" width="6" height="6" fill="#0c1e42"/>
           <path d="M40 12h8v8h-8zm12 0h8v8h-8zM40 24h16v8H40zm-2 16h24v8H38zm10 12h12v12H48zm-10 8h8v16h-8zm28-18h20v8H66zm6 16h16v8H72zm-4 14h20v16H68zm-24 6h14v12H44z" fill="#2563eb"/>
         </svg>
         <p style="font-size:12px;"><strong>Automated Post-Trip WhatsApp:</strong> Sent 30 mins after ride ends + back-seat sticker inside every Dzire, Ertiga &amp; Crysta.</p>
@@ -614,6 +624,5 @@
     modal.hidden = false;
   }
 
-  document.getElementById("open-qr-modal-btn").addEventListener("click", openQrReviewModal);
   document.getElementById("write-google-review-btn").addEventListener("click", openQrReviewModal);
 })();

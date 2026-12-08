@@ -333,55 +333,72 @@ body {
   }
 }
 
-/* =========================================================
-   ELAVATEX DEMO BAR
-   ========================================================= */
-.demo-bar {
-  background: var(--indigo);
-  color: #e0e7ff;
-  font-size: 11.5px;
-  padding: 7px 0;
-}
+.mt-6 { margin-top: 6px; }
 
-.demo-bar-inner {
+.step2-summary {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  padding: 9px 12px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
 }
 
-.demo-pill strong {
-  color: #ffffff;
-}
-
-.demo-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.demo-btn {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 99px;
-  padding: 5px 12px;
-  font-size: 11.5px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: inset 0 1px 2px rgba(255,255,255,0.28), inset 0 -3px 6px rgba(0,0,0,0.2);
-  transition: transform 0.2s var(--spring), background 0.2s;
-}
-
-.demo-btn:hover {
-  transform: translateY(-2px);
-}
-
-.demo-btn-accent {
-  background: var(--amber);
+.step2-summary strong {
+  display: block;
   color: var(--ink);
-  border-color: transparent;
+  font-size: 13px;
+}
+
+.step2-summary span {
+  color: var(--rust);
+  font-weight: 800;
+}
+
+.step2-back {
+  border: none;
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 11.5px;
+  padding: 5px 10px;
+  border-radius: 99px;
+  cursor: pointer;
+  box-shadow: 2px 4px 8px rgba(15, 35, 75, 0.08);
+}
+
+@media (max-width: 767px) {
+  .hero {
+    padding: 18px 0 28px;
+  }
+  .hero-flip-card {
+    padding: 16px 16px 14px;
+    border-radius: 22px;
+  }
+  .hero-flip-stage {
+    margin-bottom: 14px;
+  }
+  .hero-actions {
+    margin-bottom: 14px;
+  }
+  .calc-card {
+    padding: 14px 15px;
+    border-radius: 22px;
+  }
+  .calc-header {
+    margin-bottom: 10px;
+  }
+  .calc-header h2 {
+    font-size: 18px;
+  }
+  .clay-highlight-box {
+    padding: 9px 11px;
+    margin: 9px 0;
+  }
+  .fare-amount {
+    font-size: 22px;
+  }
 }
 
 /* =========================================================

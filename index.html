@@ -107,24 +107,6 @@
     </div>
   </div>
 
-  <!-- ElavateX Live Preview Controls -->
-  <div class="demo-bar" role="region" aria-label="ElavateX Live Demo Controls">
-    <div class="container demo-bar-inner">
-      <span class="demo-pill">ELAVATEX CLAYMORPHISM MVP &bull; <strong>MONISHKACAB.COM</strong></span>
-      <div class="demo-actions">
-        <button type="button" class="demo-btn" id="replay-intro-btn">
-          Replay Drift Intro
-        </button>
-        <button type="button" class="demo-btn" id="open-lead-log-btn">
-          Saved Leads CRM (<span id="lead-count">2</span>)
-        </button>
-        <button type="button" class="demo-btn demo-btn-accent" id="open-qr-modal-btn">
-          In-Cab QR Review Funnel
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- Claymorphism Sticky Header -->
   <header class="site-header" id="top">
     <div class="container header-inner">
@@ -234,49 +216,50 @@
         </div>
       </div>
 
-      <!-- Claymorphism Interactive Fare Calculator Card -->
+      <!-- Compact 2-Step Claymorphism Fare & Booking Card -->
       <div class="clay-card calc-card" id="calculator">
         <div class="calc-header">
           <div>
             <span class="calc-badge">INSTANT FARE &amp; BOOKING</span>
-            <h2>Calculate &amp; Book in 10s</h2>
+            <h2>Check Fare &amp; Book in 10s</h2>
           </div>
           <span class="live-dot">24/7 Live</span>
         </div>
 
         <div class="trip-tabs clay-recessed" role="tablist" aria-label="Trip Type">
           <button type="button" class="trip-tab active" data-trip="airport" role="tab" aria-selected="true">Airport (KIA)</button>
-          <button type="button" class="trip-tab" data-trip="local" role="tab" aria-selected="false">Local Package</button>
+          <button type="button" class="trip-tab" data-trip="local" role="tab" aria-selected="false">Local</button>
           <button type="button" class="trip-tab" data-trip="outstation" role="tab" aria-selected="false">Outstation</button>
         </div>
 
         <form id="booking-form" novalidate>
-          <div class="form-row-2">
-            <div class="field">
-              <label for="pickup-input">Pickup Area (Bengaluru)</label>
-              <input id="pickup-input" class="clay-input" name="pickup" type="text" value="Jalahalli West, Bengaluru" list="blr-areas" required />
-              <datalist id="blr-areas">
-                <option value="Jalahalli West, Bengaluru"></option>
-                <option value="Yeshwanthpur, Bengaluru"></option>
-                <option value="Peenya Industrial Area, Bengaluru"></option>
-                <option value="Hebbal, Bengaluru"></option>
-                <option value="Kempegowda International Airport (KIA)"></option>
-                <option value="Indiranagar, Bengaluru"></option>
-                <option value="Whitefield, Bengaluru"></option>
-              </datalist>
+          <!-- Step 1: Compact Route & Fare Selection -->
+          <div id="calc-step-1">
+            <div class="form-row-2">
+              <div class="field">
+                <label for="pickup-input">Pickup (Bengaluru)</label>
+                <input id="pickup-input" class="clay-input" name="pickup" type="text" value="Jalahalli West, Bengaluru" list="blr-areas" required />
+                <datalist id="blr-areas">
+                  <option value="Jalahalli West, Bengaluru"></option>
+                  <option value="Yeshwanthpur, Bengaluru"></option>
+                  <option value="Peenya Industrial Area, Bengaluru"></option>
+                  <option value="Hebbal, Bengaluru"></option>
+                  <option value="Kempegowda International Airport (KIA)"></option>
+                  <option value="Indiranagar, Bengaluru"></option>
+                  <option value="Whitefield, Bengaluru"></option>
+                </datalist>
+              </div>
+
+              <div class="field" id="drop-field-wrap">
+                <label for="drop-preset" id="drop-label">Drop / Destination</label>
+                <select id="drop-preset" class="clay-input select-input">
+                  <option value="35" data-name="Kempegowda Airport (KIA)">Kempegowda Airport (KIA) — ~35 km</option>
+                </select>
+                <input id="drop-input" class="clay-input mt-6" name="drop" type="text" placeholder="Enter exact drop address" hidden />
+              </div>
             </div>
 
-            <div class="field" id="drop-field-wrap">
-              <label for="drop-preset" id="drop-label">Drop / Destination</label>
-              <select id="drop-preset" class="clay-input select-input">
-                <option value="35" data-name="Kempegowda Airport (KIA)">Kempegowda Airport (KIA) — ~35 km</option>
-              </select>
-              <input id="drop-input" class="clay-input" name="drop" type="text" placeholder="Or type exact drop address" hidden />
-            </div>
-          </div>
-
-          <div class="form-row-2">
-            <div class="field">
+            <div class="field" style="margin-bottom: 10px;">
               <label for="vehicle-select">Select Vehicle</label>
               <select id="vehicle-select" class="clay-input" name="vehicle">
                 <option value="sedan">Dzire / Etios (Sedan &bull; 4+1)</option>
@@ -285,38 +268,54 @@
                 <option value="tempo">Tempo Traveller / Urbania (12+1)</option>
               </select>
             </div>
-            <div class="field">
+
+            <div class="fare-preview clay-highlight-box" id="fare-preview">
+              <div class="fare-top">
+                <div>
+                  <span class="fare-label" id="fare-summary-label">Estimated Airport Transfer</span>
+                  <strong class="fare-amount" id="fare-amount">₹1,150</strong>
+                </div>
+                <span class="fare-tag" id="fare-rate-tag">Sedan &bull; Base Fare</span>
+              </div>
+              <p class="fare-notes" id="fare-notes">Covers up to 35 km &bull; Tolls &amp; airport parking at actuals</p>
+            </div>
+
+            <button type="button" class="btn btn-clay-rust btn-full" id="calc-next-btn">
+              Book This Ride &rarr;
+            </button>
+          </div>
+
+          <!-- Step 2: Compact Contact Details (Shown Only When Ready to Book) -->
+          <div id="calc-step-2" hidden>
+            <div class="step2-summary clay-recessed">
+              <div>
+                <strong id="step2-route-text">Airport &bull; Sedan</strong>
+                <span id="step2-fare-text">Est. ₹1,150</span>
+              </div>
+              <button type="button" class="step2-back" id="calc-back-btn">&larr; Edit</button>
+            </div>
+
+            <div class="field" style="margin-bottom: 9px;">
               <label for="datetime-input">Pickup Date &amp; Time</label>
               <input id="datetime-input" class="clay-input" name="datetime" type="datetime-local" required />
             </div>
-          </div>
 
-          <div class="form-row-2">
-            <div class="field">
-              <label for="cust-name">Your Name</label>
-              <input id="cust-name" class="clay-input" name="name" type="text" placeholder="e.g. Karthik Rao" required />
-            </div>
-            <div class="field">
-              <label for="cust-phone">Mobile / WhatsApp</label>
-              <input id="cust-phone" class="clay-input" name="phone" type="tel" placeholder="+91 98xxx xxxxx" required />
-            </div>
-          </div>
-
-          <div class="fare-preview clay-highlight-box" id="fare-preview">
-            <div class="fare-top">
-              <div>
-                <span class="fare-label" id="fare-summary-label">Estimated Airport Transfer</span>
-                <strong class="fare-amount" id="fare-amount">₹1,150</strong>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="cust-name">Your Name</label>
+                <input id="cust-name" class="clay-input" name="name" type="text" placeholder="e.g. Karthik Rao" required />
               </div>
-              <span class="fare-tag" id="fare-rate-tag">Sedan &bull; Base Fare</span>
+              <div class="field">
+                <label for="cust-phone">Mobile / WhatsApp</label>
+                <input id="cust-phone" class="clay-input" name="phone" type="tel" placeholder="+91 98xxx xxxxx" required />
+              </div>
             </div>
-            <p class="fare-notes" id="fare-notes">Covers up to 35 km &bull; Tolls &amp; airport parking at actuals &bull; Zero surge</p>
-          </div>
 
-          <button type="submit" class="btn btn-clay-rust btn-full">
-            Save Lead &amp; Open WhatsApp Dispatch &rarr;
-          </button>
-          <p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p>
+            <button type="submit" class="btn btn-clay-wa btn-full" style="margin-top: 6px;">
+              Confirm &amp; Open WhatsApp &rarr;
+            </button>
+            <p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p>
+          </div>
         </form>
       </div>
     </div>
